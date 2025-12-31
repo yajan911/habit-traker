@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"> <!-- For icons -->
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%); color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); }
+        h1 { text-align: center; color: #ff7e5f; font-size: 2.5em; margin-bottom: 10px; }
+        .quote { text-align: center; font-style: italic; color: #666; margin-bottom: 20px; font-size: 1.2em; }
+        .challenge { background: #fff3cd; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ff7e5f; }
+        .habit { display: flex; align-items: center; margin: 10px 0; padding: 15px; border: 2px solid #ffeaa7; border-radius: 10px; background: #fff; transition: transform 0.2s; }
+        .habit:hover { transform: scale(1.02); }
+        .habit i { margin-right: 15px; color: #ff7e5f; font-size: 28px; }
+        .habit label { flex: 1; cursor: pointer; font-weight: bold; }
+        .date-input { margin: 20px 0; text-align: center; }
+        button { background: linear-gradient(45deg, #ff7e5f, #feb47b); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 16px; margin: 10px; transition: background 0.3s; }
+        button:hover { background: linear-gradient(45deg, #feb47b, #ff7e5f); }
+        .reset-btn { background: #e74c3c; }
+        .reset-btn:hover { background: #c0392b; }
+        .progress { margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px; }
+        .progress-bar { width: 100%; height: 25px; background: #ddd; border-radius: 15px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ff7e5f, #feb47b); transition: width 0.3s; }
+        .logs { margin-top: 30px; padding: 20px; background: #e8f5e8; border-radius: 10px; max-height: 300px; overflow-y: auto; }
+        .log-entry { margin: 10px 0; padding: 10px; border-bottom: 1px solid #ddd; background: #fff; border-radius: 5px; }
+        .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 20px; }
+        .day { width: 45px; height: 45px; border: 1px solid #ccc; text-align: center; line-height: 45px; border-radius: 10px; cursor: pointer; transition: background 0.3s; position: relative; }
+        .day:hover { background: #ffeaa7; }
+        .completed { background: linear-gradient(45deg, #4caf50, #66bb6a); color: white; }
+        .partial { background: linear-gradient(45deg, #ff9800, #ffb74d); color: white; }
+        .low { background: linear-gradient(45deg, #f44336, #ef5350); color: white; }
+        .tick { position: absolute; top: 5px; right: 5px; font-size: 14px; }
+        .month-label { grid-column: span 7; text-align: center; font-weight: bold; margin-bottom: 10px; color: #ff7e5f; }
+        .streak { font-size: 1.2em; color: #ff7e5f; margin-top: 10px; }
+        .badge { display: inline-block; background: #ffd700; color: #333; padding: 5px 10px; border-radius: 15px; margin: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-fire"></i> Motivational Habit Tracker (2026)</h1>
+        <div class="quote">"The only way to do great work is to love what you do. Start small, dream big!" – Steve Jobs</div>
+        
+        <div class="challenge">
+            <h3><i class="fas fa-lightbulb"></i> Daily Challenge</h3>
+            <p id="daily-challenge">Try something new today: Write down 3 things you're grateful for!</p>
+        </div>
+        
+        <div class="date-input">
+            <label for="date-select">Select Date (2026):</label>
+            <input type="date" id="date-select" min="2026-01-01" max="2026-12-31">
+        </div>
+        
+        <div id="habits">
+            <div class="habit">
+                <i class="fas fa-tint"></i>
+                <label><input type="checkbox" id="water"> 1. 4 Liters of Water</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-dumbbell"></i>
+                <label><input type="checkbox" id="exercise"> 2. Exercise</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-moon"></i>
+                <label><input type="checkbox" id="sleep"> 3. Sleep (8 Hours)</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-ban"></i>
+                <label><input type="checkbox" id="no-porn"> 4. No Porn</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-book"></i>
+                <label><input type="checkbox" id="reading"> 5. Reading</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-utensils"></i>
+                <label><input type="checkbox" id="eating"> 6. Healthy Eating</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-cookie-bite"></i>
+                <label><input type="checkbox" id="no-sugar"> 7. No Sugar</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-tasks"></i>
+                <label><input type="checkbox" id="tasks"> 8. New Three Tasks Complete</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-om"></i>
+                <label><input type="checkbox" id="meditation"> 9. Meditation</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-lightbulb"></i>
+                <label><input type="checkbox" id="skill"> 10. Learning a Skill</label>
+            </div>
+            <div class="habit">
+                <i class="fas fa-users"></i>
+                <label><input type="checkbox" id="socializing"> 11. Socializing</label>
+            </div>
+        </div>
+        
+        <button onclick="saveDay()"><i class="fas fa-save"></i> Save Day</button>
+        <button class="reset-btn" onclick="resetProgress()"><i class="fas fa-trash"></i> Reset All Progress</button>
+        
+        <div class="progress">
+            <h2><i class="fas fa-chart-bar"></i> Monthly Progress & Analysis (Current Month)</h2>
+            <p id="monthly-report">Loading...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+            </div>
+            <p id="motivation">Loading motivation...</p>
+            <div id="streaks-badges"></div>
+        </div>
+        
+        <div class="logs">
+            <h2><i class="fas fa-list"></i> Daily Logs (What You Did)</h2>
+            <div id="logs-list">No logs yet. Save a day to see details!</div>
+        </div>
+        
+        <div>
+            <h2><i class="fas fa-calendar-alt"></i> One-Year Calendar (2026)</h2>
+            <div class="calendar" id="calendar"></div>
+        </div>
+    </div>
+    
+    <script>
+        const habits = ['water', 'exercise', 'sleep', 'no-porn', 'reading', 'eating', 'no-sugar', 'tasks', 'meditation', 'skill', 'socializing'];
+        const habitLabels = {
+            water: '4 Liters of Water',
+            exercise: 'Exercise',
+            sleep: 'Sleep (8 Hours)',
+            'no-porn': 'No Porn',
+            reading: 'Reading',
+            eating: 'Healthy Eating',
+            'no-sugar': 'No Sugar',
+            tasks: 'New Three Tasks Complete',
+            meditation: 'Meditation',
+            skill: 'Learning a Skill',
+            socializing: 'Socializing'
+        };
+        const challenges = [
+            "Try something new today: Write down 3 things you're grateful for!",
+            "Challenge: Do 10 minutes of stretching before bed.",
+            "Motivate yourself: Listen to an inspiring podcast.",
+            "New habit: Drink water first thing in the morning.",
+            "Explore: Learn one new word today."
+        ];
+        let data = JSON.parse(localStorage.getItem('habitData')) || {};
+        
+        // Randomize daily challenge on load
+        document.getElementById('daily-challenge').innerText = challenges[Math.floor(Math.random() * challenges.length)];
+        
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone!')) {
+                localStorage.removeItem('habitData');
+                data = {};
+                updateProgress();
+                updateLogs();
+                updateCalendar();
+                alert('Progress reset! Start fresh and crush those habits!');
+            }
+        }
+        
+        function saveDay() {
+            const selectedDate = document.getElementById('date-select').value;
+            if (!selectedDate) {
+                alert('Please select a date first!');
+                return;
+            }
+            data[selectedDate] = {};
+            let completedCount = 0;
+            habits.forEach(habit => {
+                const checked = document.getElementById(habit).checked;
+                data[selectedDate][habit] = checked;
+                if (checked) completedCount++;
+            });
+            localStorage.setItem('habitData', JSON.stringify(data));
+            
+            const percentage = ((completedCount / habits.length) * 100).toFixed(0);
+            let message = '';
+            if (percentage == 100) {
+                message = 'Amazing! 100% complete. You\'re crushing it!';
+            } else if (percentage >= 70) {
+                message = `Great job! ${percentage}% complete—almost there!`;
+            } else if (percentage >= 50) {
+                message = `Good effort! ${percentage}% done. Keep pushing!`;
+            } else {
+                message = `Start small! ${percentage}% complete. Every habit counts—try again tomorrow!`;
+            }
+            alert(`Day saved! ${message}`);
+            
+            updateProgress();
+            updateLogs();
+            updateCalendar();
+        }
+        
+        function updateProgress() {
+            const now = new Date();
+            const month = now.getMonth();
+            const year = now.getFullYear();
+            let totalDays = 0, totalPercentage = 0, habitCounts = {}, streaks = {};
+            habits.forEach(h => {
+                habitCounts[h] = 0;
+                streaks[h] = 0;
+            });
+            
+            Object.keys(data).sort().forEach(date => {
+                const d = new Date(date);
+                if (d.getMonth() === month && d.getFullYear() === year) {
+                    totalDays++;
+                    const completedCount = habits.filter(habit => data[date][habit]).length;
+                    totalPercentage += (completedCount / habits.length) * 100;
+                    habits.forEach(habit => {
+                        if (data[date][habit]) habitCounts[habit]++;
+                    });
+                }
+            });
+            
+            // Calculate streaks
+            habits.forEach(habit => {
+                let streak = 0;
+                const sortedDates = Object.keys(data).sort().reverse();
+                for (let date of sortedDates) {
+                    if (data[date][habit]) streak++;
+                    else break;
+                }
+                streaks[habit] = streak;
+            });
+            
+            const avgPercentage = totalDays > 0 ? (totalPercentage / totalDays).toFixed(1) : 0;
+            let report = `Days tracked: ${totalDays}, Average completion: ${avgPercentage}%<br>`;
+            report += 'Habit breakdown: ';
+            habits.forEach(habit => {
+                const count = habitCounts[habit];
+                report += `${habitLabels[habit]}: ${count}/${totalDays} days, `;
+            });
+            document.getElementById('monthly-report').innerHTML = report.slice(0, -2);
+            document.getElementById('progress-fill').style.width = `${avgPercentage}%`;
+            
+            // Motivation
+            let motivation = '';
+            if (avgPercentage >= 90) {
+                motivation = '🌟 Incredible! You\'re a habit master. Keep shining!';
+            } else if (avgPercentage >= 70) {
+                motivation = '💪 Great work! Consistency is key—stay strong!';
+            } else if (avgPercentage >= 50) {
+                motivation = '👍 Good progress! Small steps lead to big changes.';
+            } else {
+                motivation = '🚀 Every day is a new start. You\'ve got this—believe in yourself!';
+            }
+            document.getElementById('motivation').innerText = motivation;
+            
+            // Streaks and Badges
+            let streaksBadges = '<div class="streak"><strong>Streaks:</strong> ';
+            habits.forEach(habit => {
+                if (streaks[habit] > 0) streaksBadges += `${habitLabels[habit]}: ${streaks[habit]} days, `;
+            });
+            streaksBadges = streaksBadges.slice(0, -2) + '</div>';
+            if (avgPercentage >= 80) streaksBadges += '<span class="badge">🏆 Habit Master</span>';
+            if (totalDays >= 10) streaksBadges += '<span class="badge">🔥 Streak Starter</span>';
+            document.getElementById('streaks-badges').innerHTML = streaksBadges;
+        }
+        
+        function updateLogs() {
+            const logsList = document.getElementById('logs-list');
+            logsList.innerHTML = '';
+            const sortedDates = Object.keys(data).sort();
+            sortedDates.forEach(date => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                const d = new Date(date);
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                entry.innerHTML = `<strong>${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}:</strong> `;
+                habits.forEach(habit => {
+                    if (data[date][habit]) {
+                        entry.innerHTML += `${habitLabels[habit]} ✓, `;
+                    }
+                });
+                entry.innerHTML = entry.innerHTML.slice(0, -2);
+                logsList.appendChild(entry);
+            });
+        }
+        
+        function updateCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            const year = 2026;
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            for (let month = 0; month < 12; month++) {
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'month-label';
+                monthDiv.innerText = monthNames[month] + ' ' + year;
+                calendar.appendChild(monthDiv);
+                
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const div = document.createElement('div');
+                    div.className = 'day';
+                    div.innerText = day;  // Show the day number
+                    div.title = `${monthNames[month]} ${day}, ${year}`;
+                    
+                    if (data[dateStr]) {
+                        const completedCount = habits.filter(habit => data[dateStr][habit]).length;
+                        const percentage = ((completedCount / habits.length) * 100).toFixed(0);
+                        div.innerText = `${percentage}%`;  // Show percentage if data exists
+                        
+                        if (percentage == 100) {
+                            div.classList.add('completed');
+                            const tick = document.createElement('i');
+                            tick.className = 'fas fa-check tick';
+                            div.appendChild(tick);
+                        } else if (percentage >= 70) {
+                            div.classList.add('partial');
+                        } else if (percentage >= 50) {
+                            div.classList.add('low');
+                        }
+                    }
+                    calendar.appendChild(div);
+                }
+            }
+        }
+        
+        // Initialize on load
+        updateProgress();
+        updateLogs();
+        updateCalendar();
+    </script>
+</body>
+</html>
